@@ -12,39 +12,131 @@ ApplicationWindow {
     id: root
     visible: true
     color: "#011026"
-    /*background: Rectangle
+    background: Rectangle
     {
        anchors.fill: parent
        color:"#011026"
-    }*/
+    }
 
 
     Connections{
-        target: link;
+        target: link
         function onErrordetected()
         {
             err_data = link.errorcatched()
-            err_device = err_data[0];
-            error_type = err_data[1];
-            error_text = err_device+error_type;
-
-            console.log("Error Data:", err_data)
-                    console.log("Device:", err_device)
-                    console.log("Error Type:", error_type)
-                    console.log("Error Text:", error_text)
+            //err_device = err_data[0];
+            //error_type = err_data[1];
+            error_text = err_data[0]+"-"+err_data[1];
+            //console.log("Error Data:", err_data)
+                    //console.log("Device:", err_device)
+                    //console.log("Error Type:", error_type)
+                    //console.log("Error Text:", error_text)
+                       err_rect.visible = true
+                       start_Timer5.start()
         }
 
+        function onJoystick_changed(value)
+        {
+            //console.log(value)
+            joystick_status=value;
+        }
+
+        function onVehicle_ad_status(value)
+        {
+            ad_status =value
+            //console.log("Hello",ad_status)
+        }
+
+        function onVehicle_mod_status(value)
+        {
+                     //  console.log(value)
+           mod_status=value
+        }
+
+        function onGain_status(value)
+        {
+               gain_text = value.toString() + "%"
+        }
+
+        function onDisable_depth_mode()
+        {
+            showDepthButton = false;
+        }
+
+        function onStop_timer_blinking()
+        {
+            start_Timer5.stop()
+            err_rect.visible = false
+        }
+
+        function onEnable_depth_mode()
+        {
+            showDepthButton = true;
+        }
+
+        function onImu_updated()
+        {
+            var data = link.imu_data()
+            imu_temp = data[0].toFixed(1)
+            imu_mag = data[1].toFixed(1)
+            imu_acc = data[2].toFixed(1)
+            imu_sys = data[3].toFixed(1)
+            imu_gyro = data[4].toFixed(1)
+            //imu_acc_x = data[5].toFixed(1)
+            imu_acc_x = data[6].toFixed(1)
+            imu_acc_y = data[7].toFixed(1)
+            imu_acc_z = data[8].toFixed(1)
+            imu_gyro_x = data[9].toFixed(1)
+            imu_gyro_y = data[10].toFixed(1)
+            imu_gyro_z = data[11].toFixed(1)
+            imu_magnetic_x = data[12].toFixed(1)
+            imu_magnetic_y = data[13].toFixed(1)
+            imu_magnetic_z = data[14].toFixed(1)
+            imu_rotationvector_x = data[15].toFixed(1)
+            imu_rotationvector_y = data[16].toFixed(1)
+            imu_rotationvector_z = data[17].toFixed(1)
+            imu_linearacceleration_x = data[18].toFixed(1)
+            imu_linearacceleration_y = data[19].toFixed(1)
+            imu_linearacceleration_z = data[20].toFixed(1)
+            imu_gravity_x = data[21].toFixed(1)
+            imu_gravity_y = data[22].toFixed(1)
+            imu_gravity_z = data[23].toFixed(1)
+
+        }
+    }
+
+    function getModeText() {
+        switch (mod_status) {
+        case 0:
+            return "HOLD"
+        case 1:
+            return "MANUAL"
+        case 2:
+            return "DEPTH"
+        case 3:
+            return "STABILIZE"
+        case 4:
+            return "RTS"
+        default:
+            return "HOLD"
+        }
     }
     signal map_image_Captured
     property string vid_path: ""
     property var err_data: [];
+    property bool joystick_status: false
     property var help_text_Array: []
     property int err_device:0;
     property int error_type:0;
     property string error_text:"";
     property string err_text:"";
-    property string err_warning_path:"";
-
+    property string err_warning_path:"qrc:/resources/images/warning.png";
+    property int ad_status: 0
+    property string ad_text:ad_status?"Armed": "Disarmed"
+    property int mod_status: 0
+    property string mod_text: getModeText()
+    property bool showDepthButton: true
+    property string gain_text: "25%"
     property real y6:link ? link.pitch_deg: 0.0
     property bool edit_not: false
     property color neonblue: "#00FFFF"
@@ -91,6 +183,9 @@ ApplicationWindow {
     ]
     property var data_model2: ["0.0\u00B0", "0.0\u00B0C", "0 (mbar)", "0(m)" /*,"0.0 V(0%)"*/
     ]
+    property var data_model3:["Temperature(\u00B0C)","Magnetometer","Acceleration","Gyro","System","Acceleration(x)","Acceleration(y)","Acceleration(z)","Gyro(x)","Gyro(y)","Gyro(z)","Magnetic(x)","Magnetic(y)","Magnetic(z)","Rotation(x)","Rotation(y)","Rotation(z)","Linear(x)","Linear(y)","Linear(z)","Gravity(x)","Gravity(y)","Gravity(z)"]
+    property var data_model4:[imu_temp.toFixed(1),imu_mag.toFixed(1),imu_acc.toFixed(1),imu_gyro.toFixed(1),imu_sys.toFixed(1),imu_acc_x,imu_acc_y,imu_acc_z,imu_gyro_x,imu_gyro_y,imu_gyro_z,imu_magnetic_x,imu_magnetic_y,imu_magnetic_z,imu_rotationvector_x,imu_rotationvector_y,imu_rotationvector_z,imu_linearacceleration_x,imu_linearacceleration_y,imu_linearacceleration_z,imu_gravity_x,imu_gravity_y,imu_gravity_z]
+
     property real yaw_value: 0
     property real pitch_value :0
     property real roll_value: 0
@@ -104,6 +199,7 @@ ApplicationWindow {
     property bool start_status: false
     property bool browser_status: false
     property bool stop_status: false
+
     property bool pause_status: false
     property bool pause_status2: false
     property int a_mode: 0
@@ -141,10 +237,37 @@ ApplicationWindow {
     property bool key_0: false
     property int li_key: 50
     property int sp_key: 50
+
+    property real imu_temp:link?link.temperature_imuC: 0.0
+    property real imu_mag: link?link.magnetometercalibration: 0.0
+    property real imu_acc: link?link.accelerometercalibration: 0.0
+    property real imu_sys: link?link.systemcalibration: 0.0
+    property real imu_gyro:link?link.gyrocalibration: 0.0
+    property real imu_acc_x:0.0
+    property real imu_acc_y:0.0
+    property real imu_acc_z:0.0
+    property real imu_gyro_x:0.0
+    property real imu_gyro_y:0.0
+    property real imu_gyro_z:0.0
+    property real imu_magnetic_x: 0.0
+    property real imu_magnetic_y:0.0
+    property real imu_magnetic_z: 0.0
+    property real imu_rotationvector_x:0.0
+    property real imu_rotationvector_y:0.0
+    property real imu_rotationvector_z:0.0
+    property real imu_linearacceleration_x: 0.0
+    property real imu_linearacceleration_y:0.0
+    property real imu_linearacceleration_z:0.0
+    property real imu_gravity_x:0.0
+    property real imu_gravity_y:0.0
+    property real imu_gravity_z: 0.0
+
+    //property real imu_temp: 0.0
+
     menuBar: MenuBar {
         id: menuBar
 
-        Menu {
+        /*Menu {
             title: "Device"
 
 
@@ -159,7 +282,7 @@ ApplicationWindow {
                     connect_stats(ip_address)
                 }
             }*/
-            Action {
+            /*Action {
                 id: menu_2
                 text: "ORCA"
                 onTriggered: {
@@ -177,6 +300,8 @@ ApplicationWindow {
                     }
                 }
             }
+
+
 
             delegate: MenuItem {
                 id: menuItem3
@@ -208,23 +333,27 @@ ApplicationWindow {
                 implicitHeight: 40
                 color: "#011026"
                 border.color: "#21be2b"
-                radius:2
-            }
-        }
+                radius:0.005*root.width
+            }*/
+        //}
 
         Menu {
-            title:"Camera Settigs"
+            title:"Video"
 
-            Action {
+            /*Action {
                                            text: "Web Camera"
                                            onTriggered: {
                                                VideoStreamer.openVideoCamera("0")
                                                opencvImage.visible = true
                                            }
-                                       }
+                                       }*/
                             Action{
                                 text:"RTSP Camera"
-                                onTriggered: rtspDialog.open()
+                                onTriggered:
+                                {
+                                    VideoStreamer.openVideoCamera("rtsp://admin:vikra@123@192.168.56.50:554/cam/realmonitor?channel=1&subtype=0")
+                                    opencvImage.visible = true
+                                }
                             }
 
             delegate: MenuItem {
@@ -254,7 +383,7 @@ ApplicationWindow {
             background: Rectangle {
                 implicitWidth: 200
                 implicitHeight: 40
-                // color: current_theme_color2/"#ffffff"
+                color: "#011026"
                 border.color: "#21be2b"
                 radius:  0.005*root.width  // 5
             }
@@ -278,6 +407,15 @@ ApplicationWindow {
                     //stack.push(terminal_page)
                 }
             }*/
+
+            Action {
+                text: "Imu Panel"
+
+                onTriggered: {
+                    imu_panel.open()
+                }
+            }
+
             Action {
                 text: "About"
 
@@ -285,6 +423,8 @@ ApplicationWindow {
                     about_window.open()
                 }
             }
+
+
             /*Action {
                 text: "User Manual"
                 onTriggered: {
@@ -307,16 +447,16 @@ ApplicationWindow {
                     text: "Software Support"
                     onTriggered: support_window.open()
                 }
-                Action {
+                /*Action {
                     text: "Report Issue"
 
 
                     /*onTriggered: Qt.openUrlExternally(
                                      "https://yourdomain.com/issues")*/
-                    onTriggered: {
+                    /*onTriggered: {
                         report_window.open()
                     }
-                }
+                }*/
 
 
                 /*Action {
@@ -540,8 +680,15 @@ ApplicationWindow {
         }
     }
     Component.onCompleted: {
+        //err_rect.visible = true
+        //start_Timer5.start()
+        link.sendModeCommand(0)
+        //mod_text=0
+
         //VideoStreamer.openVideoCamera( "rtsp://admin:Vikra@123@192.168.56.50:554/video/live?channel=1&subtype=0");
-        opencvImage.visible = true
+        //opencvImage.visible = true
+        //VideoStreamer.openVideoCamera("rtsp://admin:vikra@123@192.168.56.50:554/cam/realmonitor?channel=1&subtype=0")
+        //opencvImage.visible = true
         /*fileModel.append({
                              "fileName": "C:/Users/Vijay/Documents/rough.txt"
                          })*/
@@ -1137,23 +1284,25 @@ ApplicationWindow {
         anchors.right: imageRect.right
         anchors.rightMargin: 0.005 * root.width
         anchors.top: vikra.bottom
-        anchors.topMargin: 0.1 * parent.height
+        anchors.topMargin: 0.1 * root.height
         width: 0.085 * root.width
         height: 0.42 * root.height
         radius: 0.005*root.width
         color: "#05090F"
         border.color: "#FFFFFF"
-        border.width: 1
+        border.width: 0.001*root.width
         z: 10
+        visible: ad_status?true:false
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 0.015 * root.width
-            spacing: 0.015 * root.height
+            anchors.margins: 0.005 * root.width
+            spacing: 0.005 * root.width
 
             ROVButton {
                 text: "HOLD"
                 index: 0
                 baseColor: "#2ECC71"
+
             }
 
             ROVButton {
@@ -1166,6 +1315,7 @@ ApplicationWindow {
                 text: "DEPTH"
                 index: 2
                 baseColor: "#F39C12"
+                visible: showDepthButton
             }
 
             ROVButton {
@@ -1178,14 +1328,14 @@ ApplicationWindow {
     component ROVButton: Rectangle {
         id: btn
 
-        property string text
-        property int index
+        property string text:"HOLD"
+        property int index:0
         property color baseColor
 
         Layout.fillWidth: true
         Layout.preferredHeight: parent.height / 4.6
 
-        radius: height * 0.30
+        radius: 0.005*root.width
         scale: mouseArea.pressed ? 0.95 : 1.0
 
         Behavior on scale {
@@ -1223,7 +1373,8 @@ ApplicationWindow {
 
             onClicked: {
                 activeMode = btn.index
-                console.log("Mode selected:", btn.text)
+                //console.log("Mode selected:", btn.text)
+                //mod_text=btn.text
                 link.sendModeCommand(btn.index)
             }
 
@@ -1299,7 +1450,7 @@ ApplicationWindow {
         anchors.left: box_1.right
         anchors.leftMargin:0.005*parent.width
         anchors.rightMargin: 0.005 * parent.width
-        width: box_5.width
+        width: box_5.width+0.01*root.width
         height: box_5.height
         color: box_5.color
         opacity: box_5.opacity
@@ -2151,7 +2302,7 @@ ApplicationWindow {
                    Text {
                        Layout.fillWidth: true
                        id: about_title
-                       text: "\Orca "
+                       text: "Orca "
                        font.bold: true
                        font.italic: false
 
@@ -2165,7 +2316,7 @@ ApplicationWindow {
                    Text {
                        Layout.fillWidth: true
                        id: about_body
-                       text: "\n\nVersion: 3.1.0\n\n\nThe ORCA is a centralized interface designed for monitoring,controlling and commanding interface for the Amphibious Crawling Robot developed by VIKRA.This application is designed to provide real-time vehicle status updates,enables real-time acquisition of sensor data from the vehicle, and allow seamless control of its movements and operations.It also supports the operation of the integrated Cone Penetration Tester (CPT) for geotechnical assessments and analysis.With a focus on performance, reliability, and usability, the control station offers a smooth,intuitive and  user-friendly  user interface(UI) to ensure intuitive interaction, reliable performance monitoring, tailored for efficient field operations in diverse terrains i.e., across both land and shallow water environments.\n\n\nThis Software is built on Qt which is a open-source software for developing embedded applications based on Qt 5.12.2 (MINGW,x64).Along with, 3rd party open-source library used for Video processing.No copyright violation taken place"
+                       text: "\n\nVersion: 1.10.1\n\n\nThe ORCA is a centralized interface designed for monitoring,controlling and commanding interface for the Remotely Operated Vehicle(ROV) developed by VIKRA.This application is designed to provide real-time vehicle status updates,enables real-time acquisition of sensor data from the vehicle, and allow seamless control of its movements and operations.With a focus on performance, reliability, and usability, the control station offers a smooth,intuitive and  user-friendly  user interface(UI) to ensure intuitive interaction, reliable performance monitoring.\n\n\nThis Software is built on Qt which is a open-source software for developing embedded applications based on Qt 6.10.1 (MSVC,x64).Along with, 3rd party open-source library used for Video processing and SDL library for controller operations.No copyright violation taken place"
                        //font.family: font_family
                        //font.bold: true
                        font.italic: false
@@ -2280,7 +2431,7 @@ ApplicationWindow {
 
                Rectangle {
                    anchors.fill: parent
-                   color: "#001f2f"
+                   color:"white"// "#001f2f"
                    radius: 0.005*root.width
                }
                ColumnLayout {
@@ -2292,34 +2443,44 @@ ApplicationWindow {
                    spacing: 0.0075 * root.width
                    Item {
                        width: 0.5 * parent.width
-                       height: parent.height
+                       //height: parent.height
                        Layout.fillWidth: true
                        Layout.fillHeight: true
 
                        TextArea {
                            id: min7
+                           //Layout.fillWidth: true
                            Layout.fillWidth: true
+                           Layout.fillHeight: true
                            width: parent.width
                            height: 0.5 * report_window.height
 
                            //Layout.fillWidth: true
-                           //Layout.alignment: Qt.AlignTop
+                           //Layout.alignment: Text.AlignVCenter
                            //Layout.topMargin:  0.04*parent.width
                            //Layout.leftMargin:  0.02*parent.width
                            //Layout.rightMargin:  0.02*parent.width
                            placeholderText: "Describe the issue"
+
+                           topPadding: 10
+                           leftPadding: 10
+                           rightPadding: 10
+                           bottomPadding: 10
+
+                           verticalAlignment: Text.AlignTop   // ⭐ IMPORTANT
                            wrapMode: TextArea.WrapAtWordBoundaryOrAnywhere // Enable text wrapping
-                           placeholderTextColor: "grey"
+                           //placeholderTextColor: "grey"
                            font.pixelSize: Math.min(root.width / 70, root.height / 60)
                            font.kerning: false
                            font.family: "Helvetica [Cronyx]"
                            font.capitalization: Font.Capitalize
                            //font.bold : true
                            selectByMouse: true
-                           background: Rectangle {
+                           /*background: Rectangle {
                                radius: 0.005*root.width
-                               border.color: min7.focus ? "#21be2b" : "transparent"
-                           }
+                               //border.color: min7.focus ? "#21be2b" : "transparent"
+
+                           }*/
 
                            onPressed: {
                                min7.focus = true
@@ -2519,129 +2680,459 @@ ApplicationWindow {
                    }
                }
            }
+
            Rectangle {
-                   id: err_rect
-                   //text: "No error"
-                   //anchors.top:root.top
-                   parent: root.menuBar // Set main menu toolbar as parent for tool button
-                   anchors.top:parent.top
-                   anchors.horizontalCenter: parent.horizontalCenter
-                   //anchors.topMargin: model.height>parent.height/2?0:0.01*parent.height
-                   //x:parent.width/2
-                   //anchors.horizontalCenter: parent.horizontalCenter
-                   //anchors.verticalCenter: parent.verticalCenter
-                   width: Math.min(parent.width * 0.35, 420)
-                       height: parent.height * 0.75
-                       radius: 6
-                   //visible: false
-                   //anchors.leftMargin:cam.height<root.height/2?0.025*parent.width:0.075*parent.width
-                   //font.pixelSize:Math.min(root.width/65,root.height/45)//main_page.model.height>parent.height/2?Math.min(root.width/75,root.height/55):Math.min(root.width/55,root.height/35)
-                   color: "transparent"
-                   visible: err_text !== ""
+                  id: err_rect
+                  //text: "No error"
+                  parent: root.menuBar // Set main menu toolbar as parent for tool button
+                  //anchors.top:parent.top
+                  //anchors.topMargin: model.height>parent.height/2?0:0.01*parent.height
+                  //x:parent.width/2
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: 0.25 * parent.width
+                  height: parent.height
+                  radius: 5
+                  visible:false
+                  //anchors.leftMargin:cam.height<root.height/2?0.025*parent.width:0.075*parent.width
+                  //font.pixelSize:Math.min(root.width/65,root.height/45)//main_page.model.height>parent.height/2?Math.min(root.width/75,root.height/55):Math.min(root.width/55,root.height/35)
+                  color: "transparent"
 
-                      clip: true
-                   anchors.centerIn: parent
 
-                   /*gradient: Gradient {
-                                                GradientStop { position: 0.0; color: "lightsteelblue" }
-                                                GradientStop { position: 1.0; color: "blue" }
-                                            }*/
-                   //z:1
-                   RowLayout {
-                       anchors.fill: parent
+                  /*gradient: Gradient {
+                                               GradientStop { position: 0.0; color: "lightsteelblue" }
+                                               GradientStop { position: 1.0; color: "blue" }
+                                           }*/
+                  //z:1
+                  RowLayout {
+                      width: parent.width
+                      height: parent.height
+                      spacing: 0.0075 * root.width
 
-                      // width: parent.width
-                     //  height: parent.height
-                       spacing: 0.005 * parent.width
+                      Image {
+                          id: err_symbol
+                          source: err_warning_path
+                          //Layout.alignment: Qt.AlignBottom
+                          sourceSize.width: parent.width
+                          sourceSize.height: parent.height
+                      }
 
-                       Item {
-                           width: parent.width
-                           height: parent.height
-                           Layout.fillWidth: true
-                           Layout.fillHeight: true
-                           Image {
-                               id: err_symbol
-                               source: err_warning_path
-                               //Layout.alignment: Qt.AlignVCenter
-                              // sourceSize.width: parent.width
-                               //sourceSize.height: parent.height
-                               fillMode : Image.PreserveAspectFit
-                               Layout.preferredWidth:height
-                               Layout.preferredHeight:height
-                               //yout.fillHeight: true
-                           }
-                       }
+                      Text {
+                          id: err_msg_text
+                          text: error_text
+                          font.bold: true
+                          Layout.fillWidth: true
+                          Layout.fillHeight: true
+                          verticalAlignment: Text.AlignVCenter
+                          horizontalAlignment: Text.AlignHCenter
+                          width: parent.width
+                          height: parent.height
+                          color: "yellow"
+                          font.pixelSize: Math.min(root.width / 65, root.height / 45)
+                          //font.family: font_family
+                          //font.bold: bold_not
+                          font.italic: false
+                          font.underline: false
+                          font.strikeout: false
+                      }
+                  }
 
+                  property bool isBlink: false
+
+                  // Start blinking when isBlink changes
+                  onIsBlinkChanged: {
+                      if (isBlink)
+                          startBlinkAnimation()
+                      else
+                          stopBlinkAnimation()
+                  }
+
+                  function startBlinkAnimation() {
+                      blinkAnimation1.running = true
+                  }
+
+                  function stopBlinkAnimation() {
+                      blinkAnimation1.running = false
+                      opacity = 1 // Ensure the indicator is visible after stopping
+                  }
+
+                  SequentialAnimation {
+                      id: blinkAnimation1
+                      loops: Animation.Infinite
+
+                      PropertyAnimation {
+                          target: err_rect
+                          property: "visible"
+                          from: true
+                          to: false
+                          duration: 500
+                      }
+                      PropertyAnimation {
+                          target: err_rect
+                          property: "visible"
+                          from: false
+                          to: true
+                          duration: 300
+                      }
+                  }
+
+                  Timer {
+                      id: start_Timer5
+                      interval: 750 // Timer interval in milliseconds
+                      running: false // Start the timer when the application starts
+                      repeat: false
+
+                      property int elapsedTime: 1 // Elapsed time in seconds
+
+                      onTriggered: {
+                          err_rect.isBlink = !err_rect.isBlink // Toggle blinking
+                      }
+                  }
+           }
+
+           Text {
+               id: arm_disarm_text
+               text: ad_text
+               font.bold: true
+               parent: root.menuBar // Set main menu toolbar as parent for tool button
+               anchors.right: parent.right
+               anchors.rightMargin: 0.15*root.width
+               verticalAlignment: Text.AlignVCenter
+               //horizontalAlignment: Text.AlignHCenter
+               //width: parent.width
+               height: parent.height
+               color: "yellow"
+               font.pixelSize: Math.min(root.width / 65, root.height / 45)
+               //font.family: font_family
+               //font.bold: bold_not
+               font.italic: false
+               font.underline: false
+               font.strikeout: false
+           }
+
+           Image {
+               id: joy_symbol
+               source: "qrc:/resources/images/joystick.png"
+               parent: root.menuBar
+               anchors.right:parent.right
+               anchors.rightMargin: 0.075*root.width
+               //anchors.left: err_rect.right
+               //anchors.leftMargin: 0.005*root.width
+               anchors.verticalCenter: parent.verticalCenter
+               //sourceSize.width: 0.05*parent.width
+               //sourceSize.height: 0.05*parent.height
+               width: 0.025*parent.width
+               height:0.9*parent.height
+               opacity:joystick_status?1.0: 0.5
+           }
+
+           Text {
+               id: mode_text
+               text: mod_text
+               font.bold: true
+               parent: root.menuBar // Set main menu toolbar as parent for tool button
+               anchors.right: parent.right
+               anchors.rightMargin: 0.01*root.width
+               verticalAlignment: Text.AlignVCenter
+               //horizontalAlignment: Text.AlignHCenter
+               //width: parent.width
+               height: parent.height
+               color: "yellow"
+               font.pixelSize: Math.min(root.width / 65, root.height / 45)
+               //font.family: font_family
+               //font.bold: bold_not
+               font.italic: false
+               font.underline: false
+               font.strikeout: false
+           }
+
+           Text {
+               id: gain_text2
+               text: gain_text
+               anchors.right: err_rect.left
+               font.bold: true
+               parent: root.menuBar // Set main menu toolbar as parent for tool button
+               anchors.rightMargin: 0.01*root.width
+               verticalAlignment: Text.AlignVCenter
+               //horizontalAlignment: Text.AlignHCenter
+               //width: parent.width
+               height: parent.height
+               color: "yellow"
+               font.pixelSize: Math.min(root.width / 65, root.height / 45)
+               //font.family: font_family
+               //font.bold: bold_not
+               font.italic: false
+               font.underline: false
+               font.strikeout: false
+           }
+
+           Text {
+               id: gain_text3
+               text: "Gain:"
+               anchors.right: gain_text2.left
+               font.bold: true
+               parent: root.menuBar // Set main menu toolbar as parent for tool button
+               anchors.rightMargin: 0.01*root.width
+               verticalAlignment: Text.AlignVCenter
+               //horizontalAlignment: Text.AlignHCenter
+               //width: parent.width
+               height: parent.height
+               color: "yellow"
+               font.pixelSize: Math.min(root.width / 65, root.height / 45)
+               //font.family: font_family
+               //font.bold: bold_not
+               font.italic: false
+               font.underline: false
+               font.strikeout: false
+           }
+
+           Popup {
+               id: info_window
+               width: 0.45 * root.width
+               height: 0.6 * root.height
+               anchors.centerIn: parent
+               //visible: on_console
+               closePolicy: Popup.CloseOnPressOutside
+               z: 1
+               modal: true
+               background: Rectangle {
+                   color: "black"//background_colortheme2
+                   radius: 0.005*root.width
+                   opacity: 1.0
+               }
+               focus: true
+
+               ScrollView {
+                   id: scroll4
+                   anchors {
+                       top: parent.top
+                       left: parent.left
+                       right: parent.right
+                       bottom: parent.bottom
+                       margins: 0.005 * root.width
+                   }
+                   width: about_window.width
+                   height: 0.95 * about_window.height
+                   clip: true
+
+                   ColumnLayout {
+                       width: scroll2.width
+                       spacing: 0.0075 * root.width
                        Text {
-                           id: err_msg_text
-                           text: err_text
-                           font.bold: true
                            Layout.fillWidth: true
-                          // Layout.fillHeight: true
-                           verticalAlignment: Text.AlignVCenter
-                           horizontalAlignment: Text.AlignHCenter
-                           width: parent.width
-                           height: parent.height
-                           color: "yellow"
-                           font.pixelSize: Math.min(root.width / 65, root.height / 45)
+                           id: info_body
+                           text: "Welcome to the ORCA control station, user interface for ORCA ROV.
+
+
+       Built on : Qt 6.10.1
+
+       Architecture: x86_64,x64;
+
+       Theme:
+       Platforms requested : windows
+       available :
+       Styles requested    : Windows11,Windows10
+       available    : windows11
+       System font         : Segoe UI 9
+       Native file dialog
+
+       Fonts:
+       General font : User Specified
+       Fixed font   : Arial
+       Title font   : User Specified
+
+
+       3rd party Libraries:
+
+       Opencv 4.12.0- opensource
+       SDL 3.2.28- opensource
+
+       UI configuration:
+
+       Color: #011026
+       Theme: Dark Theme
+       Theme color scheme: Not mentioned
+       System color scheme: Not mentioned
+       Language: English
+
+       Product: Orca Control Station
+       Based on: Qt 6.10.1 (MSVC 64-bit)
+       Built on: Feb 05 2026 18:00:00
+       From revision: Not yet Revised"
                            //font.family: font_family
-                           //font.bold: bold_not
+                           font.bold: false
                            font.italic: false
-                           font.underline: false
+                           //font.underline: underline_not
                            font.strikeout: false
-                       }
-                   }
-
-                   property bool isBlink: false
-
-                   // Start blinking when isBlink changes
-                   onIsBlinkChanged: {
-                       if (isBlink)
-                           startBlinkAnimation1()
-                       else
-                           stopBlinkAnimation1()
-                   }
-
-                   function startBlinkAnimation1() {
-                       blinkAnimation1.running = true
-                   }
-
-                   function stopBlinkAnimation1() {
-                       blinkAnimation1.running = false
-                       opacity = 1 // Ensure the indicator is visible after stopping
-                   }
-
-                   SequentialAnimation {
-                       id: blinkAnimation1
-                       loops: Animation.Infinite
-
-                       PropertyAnimation {
-                           target: err_rect
-                           property: "visible"
-                           from: true
-                           to: false
-                           duration: 500
-                       }
-                       PropertyAnimation {
-                           target: err_rect
-                           property: "visible"
-                           from: false
-                           to: true
-                           duration: 300
-                       }
-                   }
-
-                   Timer {
-                       id: start_Timer5
-                       interval: 750 // Timer interval in milliseconds
-                       running: false // Start the timer when the application starts
-                       repeat: true
-
-                       property int elapsedTime: 1 // Elapsed time in seconds
-
-                       onTriggered: {
-                           err_rect.isBlink = !err_rect.isBlink // Toggle blinking
+                           font.pixelSize: Math.min(root.width / 70, root.height / 60)
+                           color: "#ffffff"
+                           wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                        }
                    }
                }
+           }
+
+           Rectangle{
+               id: imageRect2
+               anchors.bottom: imageRect.bottom
+               anchors.bottomMargin: 0.005*parent.width
+               anchors.right: imageRect.right
+               anchors.rightMargin: 0.005*parent.width
+               width: 0.15*parent.width
+               height: 0.175*parent.height
+               //anchors.margins: 0.005*parent.width
+               color: "black"
+               border.color: "white"
+               border.width: 3
+               visible: false//true
+               opacity:1.0
+               scale:1
+
+               Image{
+                   id: opencvImage2
+                   width: 0.975*parent.width
+                   height:0.9*parent.height
+                   anchors.centerIn: parent
+                   fillMode: Image.PreserveAspectFit
+                   property bool counter: false
+                   visible: true
+                   source: "qrc:/resources/images/dummy_template3.jpg"
+                   asynchronous: false
+                   cache: false
+
+
+                   function reload()
+                   {
+                       counter = !counter
+                       source = "image://live/image?id=" + counter
+                   }
+
+               }
+
+           }
+
+           Popup {
+                  id: imu_panel
+                  width: 0.45 * root.width
+                  height: 0.6 * root.height
+                  anchors.centerIn: parent
+                  //visible: on_console
+                  closePolicy: Popup.CloseOnPressOutside
+                  z: 1
+                  modal: true
+                  background: Rectangle {
+                     color: "black"
+                      radius: 0.005*root.width
+                      opacity: 0.7
+                  }
+                  focus: true
+
+                  ScrollView {
+                      id: scroll5
+                      anchors {
+                          top: parent.top
+                          left: parent.left
+                          right: parent.right
+                          bottom: parent.bottom
+                          margins: 0.005 * root.width
+                      }
+                      width: imu_panel.width
+                      height: 0.75 * imu_panel.height
+                      clip: true
+
+                      ColumnLayout {
+                          width: scroll5.width
+                          height: parent.height
+                          spacing: 0.0075 * root.width
+
+                          Text {
+                              Layout.fillWidth: true
+                              id: imu_title
+                              text: "IMU Panel "
+                              font.bold: true
+                              font.italic: false
+
+                              font.underline: false
+                              font.strikeout: false
+                              font.pixelSize: Math.min(root.width / 40, root.height / 30)
+                              color:"#ffffff"
+                              horizontalAlignment: Text.AlignHCenter
+                          }
+
+                          Item
+                          {
+                              Layout.fillWidth: true
+                          }
+
+                              RowLayout
+                              {
+                                  width:parent.width
+                                  spacing:0.05*root.width
+                                  Layout.fillHeight: true
+
+                                  ColumnLayout
+                                  {
+                                      Layout.fillWidth: true
+                                      height:parent.height
+                                      spacing:0.005*root.width
+
+                                      Repeater
+                                        {
+                                            model:data_model3
+
+                                            Text {
+                                                               text: modelData
+                                                               Layout.fillWidth: true
+                                                               //font.family: font_family
+                                                               font.bold: true
+                                                               font.italic: false
+                                                               font.underline: false
+                                                               font.strikeout: false
+                                                               font.pixelSize: Math.min(root.width/70,root.height/60) // "Palatino Linotype"
+                                                               //font: menuItem3.font
+                                                               //opacity: enabled ? 1.0 : 0.3
+                                                               color:"#ffffff"
+                                                               horizontalAlignment: Text.AlignLeft
+                                                               verticalAlignment: Text.AlignVCenter
+                                                           }
+
+
+                                        }
+                                  }
+
+                                  ColumnLayout
+                                  {
+                                      Layout.fillWidth: true
+                                      spacing:0.005*root.width
+
+                                      Repeater
+                                        {
+                                            model:data_model4
+
+                                            Text {
+                                                               text: modelData
+                                                               Layout.fillWidth: true
+                                                               //font.family: font_family
+                                                               font.bold: true
+                                                               font.italic: false
+                                                               font.underline: false
+                                                               font.strikeout: false
+                                                               font.pixelSize: Math.min(root.width/70,root.height/60) // "Palatino Linotype"
+                                                               //font: menuItem3.font
+                                                               //opacity: enabled ? 1.0 : 0.3
+                                                               color:"#ffffff"
+                                                               horizontalAlignment: Text.AlignLeft
+                                                               verticalAlignment: Text.AlignVCenter
+                                                           }
+
+
+                                        }
+                                  }
+                              }
+
+                      }
+                  }
+           }
+
+
 }
